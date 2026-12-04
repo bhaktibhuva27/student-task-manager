@@ -7,14 +7,51 @@ public class TaskManager {
     public void addTask(Task task){
         tasks.add(task);
     }
-    public void viewTasks(){
-        if (tasks.isEmpty()){
-            System.out.println("There are no tasks in the system!");
+
+    public void viewTasks() {
+
+        if (tasks.isEmpty()) {
+            System.out.println("No tasks found!");
             return;
         }
-        for(Task task : tasks){
-            task.displayTask();
-            System.out.println("--------");
+
+        for (int i = 0; i < tasks.size(); i++) {
+
+            System.out.println("Task Number: " + (i + 1));
+
+            tasks.get(i).displayTask();
+
+            System.out.println("-------------------");
         }
+    }
+
+    public int getTaskCount(){
+        return tasks.size();
+    }
+    public void markTaskAsCompleted(int taskNumber){
+        if(taskNumber > tasks.size() || taskNumber < 0){
+            System.out.println("Invalid task number!");
+            return;
+        }
+        Task task = tasks.get(taskNumber-1);
+        task.setCompleted(true);
+        System.out.println("Task marked as completed!");
+    }
+    public void editTaskTitle(int taskNumber, String newTitle){
+        if(taskNumber > tasks.size() || taskNumber < 1){
+            System.out.println("Invalid task number!");
+            return;
+        }
+        Task task = tasks.get(taskNumber-1);
+        task.setTitle(newTitle);
+        System.out.println("Task title updated successfully!");
+    }
+    public void deleteTask(int taskNumber){
+        if(taskNumber > tasks.size() || taskNumber < 1){
+            System.out.println("Invalid task number!");
+            return;
+        }
+        tasks.remove(taskNumber-1);
+        System.out.println("Task deleted successfully!");
     }
 }
