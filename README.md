@@ -1,20 +1,24 @@
-
 # Student Task & Deadline Manager
 
 A console-based task management application built using Java.
 
 ## Features
-- Add new tasks
+- Add new tasks with deadlines
 - View all tasks
-- Store tasks using ArrayList
-- Interactive console menu
-- Exit the application
+- Mark tasks as completed
+- Edit existing task titles
+- Delete tasks
+- Validate empty task titles
+- Validate deadline formats
+- Prevent past deadlines
+- Handle invalid task numbers
 
 ## Technologies Used
 - Java
 - Object-Oriented Programming
 - ArrayList
 - Scanner
+- LocalDate (Java Date API)
 
 ## Concepts Practiced
 - Classes and Objects
@@ -23,11 +27,17 @@ A console-based task management application built using Java.
 - Getters and Setters
 - ArrayList
 - Loops and Switch Statements
+- Input Validation
+- Exception Handling
 
 ## How to Run
 1. Download or clone this repository.
 2. Open the project in IntelliJ IDEA.
 3. Run Main.java.
 
+## Current Limitations
+- Tasks are stored temporarily in memory.
+- Tasks are not saved after the program exits.
+
 ## Version
-Version 1.0 – Basic task creation and viewing.
+Version 1.1 – Added task editing, deletion, and input validation.
