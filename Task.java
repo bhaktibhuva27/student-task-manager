@@ -1,0 +1,29 @@
+public class Task {
+    private String title;
+    private String deadline;
+    private  boolean completed;
+    public Task(String title, String deadline) {
+        this.title = title;
+        this.deadline = deadline;
+        this.completed = false;
+    }
+    public String getTitle() {
+        return title;
+    }
+    public boolean isCompleted(boolean completed) {
+        return completed;
+    }
+    public String getDeadline() {
+        return deadline;
+    }
+    public void setCompleted(boolean completed) {
+        this.completed = completed;
+    }
+    public void displayTask() {
+        System.out.println("-------------------------");
+        System.out.println("Task: "+ title);
+        System.out.println("Deadline: "+ deadline);
+        System.out.println("Completed: "+ completed);
+        System.out.println("-------------------------");
+    }
+}
