@@ -6,12 +6,13 @@ A console-based task management application built using Java.
 - Add new tasks with deadlines
 - View all tasks
 - Mark tasks as completed
-- Edit existing task titles
+- Edit existing task titles and deadlines
 - Delete tasks
 - Validate empty task titles
 - Validate deadline formats
 - Prevent past deadlines
-- Handle invalid task numbers
+- Validate task numbers
+- Handle invalid menu inputs
 
 ## Technologies Used
 - Java
@@ -29,6 +30,7 @@ A console-based task management application built using Java.
 - Loops and Switch Statements
 - Input Validation
 - Exception Handling
+- Date Validation
 
 ## How to Run
 1. Download or clone this repository.
@@ -40,4 +42,4 @@ A console-based task management application built using Java.
 - Tasks are not saved after the program exits.
 
 ## Version
-Version 1.1 – Added task editing, deletion, and input validation.
+Version 1.2 – Improved input validation and task-number validation.
