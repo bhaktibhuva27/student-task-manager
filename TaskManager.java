@@ -29,11 +29,15 @@ public class TaskManager {
         return tasks.size();
     }
     public void markTaskAsCompleted(int taskNumber){
-        if(taskNumber > tasks.size() || taskNumber < 0){
+        if(taskNumber > tasks.size() || taskNumber < 1){
             System.out.println("Invalid task number!");
             return;
         }
         Task task = tasks.get(taskNumber-1);
+        if (task.isCompleted()) {
+            System.out.println("Task is already completed!");
+            return;
+        }
         task.setCompleted(true);
         System.out.println("Task marked as completed!");
     }
@@ -45,6 +49,19 @@ public class TaskManager {
         Task task = tasks.get(taskNumber-1);
         task.setTitle(newTitle);
         System.out.println("Task title updated successfully!");
+    }
+    public void editTaskDeadline(int taskNumber, String newDeadline) {
+
+        if (taskNumber > tasks.size() || taskNumber < 1) {
+            System.out.println("Invalid task number!");
+            return;
+        }
+
+        Task task = tasks.get(taskNumber - 1);
+
+        task.setDeadline(newDeadline);
+
+        System.out.println("Task deadline updated successfully!");
     }
     public void deleteTask(int taskNumber){
         if(taskNumber > tasks.size() || taskNumber < 1){

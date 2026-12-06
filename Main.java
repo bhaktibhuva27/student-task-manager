@@ -1,6 +1,5 @@
 import java.util.Scanner;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
+
 public class Main {
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
@@ -16,41 +15,17 @@ public class Main {
             System.out.println("5. Delete Task");
             System.out.println("6. Exit");
             System.out.print("Enter your choice: ");
-            int choice = input.nextInt();
+            int choice = InputValidator.getValidChoice(input);
 
             switch (choice) {
                 case 1:
-                    System.out.println("Enter task title: ");
-                    input.nextLine();
-                    String  title = input.nextLine();
-                    while (title.trim().isEmpty()){
-                        System.out.println("Task title cannot be empty!");
-                        System.out.println("Please enter the task title: ");
-                        title = input.nextLine();
-                    }
-                    String deadline = "";
 
-                    while (true) {
+                    String title = InputValidator.getValidTitle(input);
+                    String deadline = InputValidator.getValidDate(input);
 
-                        System.out.println("Enter deadline (YYYY-MM-DD):");
-                        deadline = input.nextLine();
-
-                        try {
-                                LocalDate enteredDate = LocalDate.parse(deadline);
-
-                                if (enteredDate.isBefore(LocalDate.now())) {
-                                    System.out.println("Deadline cannot be in the past!");
-                                    continue;
-                                }
-
-                                break;
-                        }
-                        catch (DateTimeParseException e) {
-                            System.out.println("Invalid date! Please enter again.");
-                        }
-                    }
                     Task task = new Task(title, deadline);
                     taskManager.addTask(task);
+
                     System.out.println("Task added successfully!");
                     break;
 
@@ -64,8 +39,9 @@ public class Main {
                         break;
                     }
                     taskManager.viewTasks();
-                    System.out.println("Enter task number to mark as completed:");
-                    int taskNumber = input.nextInt();
+                    int taskNumber = InputValidator.getValidTaskNumber(
+                            input, taskManager.getTaskCount()
+                    );
                     taskManager.markTaskAsCompleted(taskNumber);
                     break;
                 case 4:
@@ -76,19 +52,42 @@ public class Main {
 
                     taskManager.viewTasks();
 
-                    System.out.println("Enter task number to edit: ");
-                    int taskNumber2 = input.nextInt();
-                    input.nextLine();
+                    int taskNumber2 = InputValidator.getValidTaskNumber(
+                            input, taskManager.getTaskCount()
+                    );
 
-                    System.out.println("Enter new task title: ");
-                    String newTitle = input.nextLine();
-                    while (newTitle.trim().isEmpty()) {
-                        System.out.println("Title cannot be empty!");
-                        System.out.println("Enter new task title:");
-                        newTitle = input.nextLine();
+                    System.out.println("\n===== Edit Task =====");
+                    System.out.println("1. Edit Title");
+                    System.out.println("2. Edit Deadline");
+                    System.out.println("3. Edit Both");
+                    System.out.println("4. Back to Main Menu");
+
+                    System.out.print("Enter your choice: ");
+                    int editChoice = InputValidator.getValidChoice(input);
+                    switch (editChoice) {
+                        case 1:
+                            String newTitle = InputValidator.getValidTitle(input);
+                            taskManager.editTaskTitle(taskNumber2, newTitle);
+                            break;
+                        case 2:
+                            String newDeadline = InputValidator.getValidDate(input);
+                            taskManager.editTaskDeadline(taskNumber2, newDeadline);
+                            break;
+                        case 3:
+                            String updatedTitle = InputValidator.getValidTitle(input);
+                            String updatedDeadline = InputValidator.getValidDate(input);
+
+                            taskManager.editTaskTitle(taskNumber2, updatedTitle);
+                            taskManager.editTaskDeadline(taskNumber2, updatedDeadline);
+
+                            System.out.println("Task updated successfully!");
+                            break;
+                        case 4:
+                            break;
+                        default:
+                            System.out.println("Invalid edit choice!");
+                            break;
                     }
-
-                    taskManager.editTaskTitle(taskNumber2, newTitle);
                     break;
                 case 5:
                     if (taskManager.getTaskCount() == 0) {
@@ -98,8 +97,9 @@ public class Main {
 
                     taskManager.viewTasks();
 
-                    System.out.println("Enter task number to delete:");
-                    int deleteNumber = input.nextInt();
+                    int deleteNumber = InputValidator.getValidTaskNumber(
+                            input, taskManager.getTaskCount()
+                    );
 
                     taskManager.deleteTask(deleteNumber);
                     break;
