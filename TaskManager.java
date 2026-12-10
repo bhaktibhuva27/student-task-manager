@@ -43,54 +43,16 @@ public class TaskManager {
     public int getTaskCount(){
         return tasks.size();
     }
-    public void updateCompletionStatus(int taskNumber, boolean completed) {
-        if (taskNumber > tasks.size() || taskNumber < 1) {
-            System.out.println("Invalid task number!");
-            return;
+    public boolean updateCompletionStatus(int taskNumber, boolean completed) {
+
+        if (taskNumber < 1 || taskNumber > tasks.size()) {
+            return false;
         }
 
         Task task = tasks.get(taskNumber - 1);
         task.setCompleted(completed);
 
-        System.out.println("Task status updated successfully!");
-    }
-    public void editTaskTitle(int taskNumber, String newTitle) {
-
-        if (taskNumber < 1 || taskNumber > tasks.size()) {
-            System.out.println("Invalid task number!");
-            return;
-        }
-
-        Task task = tasks.get(taskNumber - 1);
-
-        if (isDuplicateTask(
-                newTitle, task.getDeadline(), taskNumber)) {
-
-            System.out.println("Duplicate task! Cannot update.");
-            return;
-        }
-
-        task.setTitle(newTitle);
-        System.out.println("Task title updated successfully!");
-    }
-    public void editTaskDeadline(int taskNumber, String newDeadline) {
-
-        if (taskNumber < 1 || taskNumber > tasks.size()) {
-            System.out.println("Invalid task number!");
-            return;
-        }
-
-        Task task = tasks.get(taskNumber - 1);
-
-        if (isDuplicateTask(
-                task.getTitle(), newDeadline, taskNumber)) {
-
-            System.out.println("Duplicate task! Cannot update.");
-            return;
-        }
-
-        task.setDeadline(newDeadline);
-        System.out.println("Task deadline updated successfully!");
+        return true;
     }
     public void deleteTask(int taskNumber){
         if(taskNumber > tasks.size() || taskNumber < 1){
@@ -128,26 +90,29 @@ public class TaskManager {
 
         return false;
     }
-    public void editTaskDetails(
+    public boolean editTaskDetails(
             int taskNumber, String newTitle, String newDeadline) {
 
         if (taskNumber < 1 || taskNumber > tasks.size()) {
-            System.out.println("Invalid task number!");
-            return;
-        }
-
-        if (isDuplicateTask(
-                newTitle, newDeadline, taskNumber)) {
-
-            System.out.println("Duplicate task! Cannot update.");
-            return;
+            return false;
         }
 
         Task task = tasks.get(taskNumber - 1);
 
-        task.setTitle(newTitle);
-        task.setDeadline(newDeadline);
+        // Use existing values when a field is not being edited.
+        String title = (newTitle == null)
+                ? task.getTitle() : newTitle;
 
-        System.out.println("Task updated successfully!");
+        String deadline = (newDeadline == null)
+                ? task.getDeadline() : newDeadline;
+
+        if (isDuplicateTask(title, deadline, taskNumber)) {
+            return false;
+        }
+
+        task.setTitle(title);
+        task.setDeadline(deadline);
+
+        return true;
     }
 }

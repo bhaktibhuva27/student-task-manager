@@ -12,14 +12,10 @@ public class Main {
         boolean running = true;
 
         System.out.println("Student Task Manager System");
+
         while (running) {
-            System.out.println("\n===== Student Task Manager =====");
-            System.out.println("1. Add Task");
-            System.out.println("2. View Tasks");
-            System.out.println("3. Change Completion Status");
-            System.out.println("4. Edit Task");
-            System.out.println("5. Delete Task");
-            System.out.println("6. Exit");
+
+            displayMainMenu();
 
             System.out.print("Enter your choice: ");
             int choice = InputValidator.getValidChoice(input);
@@ -50,153 +46,13 @@ public class Main {
                     taskManager.viewTasks();
                     break;
 
+
                 case 3:
-
-                    if (taskManager.getTaskCount() == 0) {
-                        System.out.println("No tasks available!");
-                        break;
-                    }
-
-                    boolean editingStatus = true;
-
-                    while (editingStatus) {
-
-                        System.out.println("\n===== Change Completion Status =====");
-                        System.out.println("1. Mark as Completed");
-                        System.out.println("2. Mark as Incomplete");
-                        System.out.println("3. Back to Main Menu");
-
-                        System.out.print("Enter your choice: ");
-                        int statusChoice = InputValidator.getValidChoice(input);
-
-                        switch (statusChoice) {
-
-                            case 1:
-                                taskManager.viewTasks();
-
-                                int completedTaskNumber =
-                                        InputValidator.getValidTaskNumber(
-                                                input, taskManager.getTaskCount());
-
-                                taskManager.updateCompletionStatus(
-                                        completedTaskNumber, true);
-
-                                if (!fileManager.saveTasks(taskManager)) {
-                                    System.out.println("Warning: Changes could not be saved!");
-                                }
-                                break;
-
-                            case 2:
-                                taskManager.viewTasks();
-
-                                int incompleteTaskNumber =
-                                        InputValidator.getValidTaskNumber(
-                                                input, taskManager.getTaskCount());
-
-                                taskManager.updateCompletionStatus(
-                                        incompleteTaskNumber, false);
-
-                                if (!fileManager.saveTasks(taskManager)) {
-                                    System.out.println("Warning: Changes could not be saved!");
-                                }
-                                break;
-
-                            case 3:
-                                System.out.println("Returning to main menu...");
-                                editingStatus = false;
-                                break;
-
-                            default:
-                                System.out.println("Invalid choice!");
-                                break;
-                        }
-                    }
-
+                    manageCompletionStatus(input, taskManager, fileManager);
                     break;
+
                 case 4:
-
-                    if (taskManager.getTaskCount() == 0) {
-                        System.out.println("No tasks available!");
-                        break;
-                    }
-
-                    boolean editing = true;
-
-                    while (editing) {
-
-                        System.out.println("\n===== Edit Task =====");
-                        System.out.println("1. Edit Title");
-                        System.out.println("2. Edit Deadline");
-                        System.out.println("3. Edit Both");
-                        System.out.println("4. Back to Main Menu");
-
-                        System.out.print("Enter your choice: ");
-                        int editChoice = InputValidator.getValidChoice(input);
-
-                        switch (editChoice) {
-
-                            case 1:
-                                taskManager.viewTasks();
-
-                                int titleTaskNumber =
-                                        InputValidator.getValidTaskNumber(
-                                                input, taskManager.getTaskCount());
-
-                                String newTitle = InputValidator.getValidTitle(input);
-
-                                taskManager.editTaskTitle(titleTaskNumber, newTitle);
-
-                                if (!fileManager.saveTasks(taskManager)) {
-                                    System.out.println("Warning: Changes could not be saved!");
-                                }
-                                break;
-
-                            case 2:
-                                taskManager.viewTasks();
-
-                                int deadlineTaskNumber =
-                                        InputValidator.getValidTaskNumber(
-                                                input, taskManager.getTaskCount());
-
-                                String newDeadline = InputValidator.getValidDate(input);
-
-                                taskManager.editTaskDeadline(
-                                        deadlineTaskNumber, newDeadline);
-
-                                if (!fileManager.saveTasks(taskManager)) {
-                                    System.out.println("Warning: Changes could not be saved!");
-                                }
-                                break;
-
-                            case 3:
-                                taskManager.viewTasks();
-
-                                int bothTaskNumber =
-                                        InputValidator.getValidTaskNumber(
-                                                input, taskManager.getTaskCount());
-
-                                String updatedTitle = InputValidator.getValidTitle(input);
-                                String updatedDeadline = InputValidator.getValidDate(input);
-
-                                taskManager.editTaskDetails(
-                                        bothTaskNumber, updatedTitle, updatedDeadline);
-
-                                if (!fileManager.saveTasks(taskManager)) {
-                                    System.out.println("Warning: Changes could not be saved!");
-                                }
-                                break;
-
-                            case 4:
-                                System.out.println("Returning to main menu...");
-                                editing = false;
-                                break;
-
-                            default:
-                                System.out.println("Invalid edit choice!");
-                                break;
-                        }
-                    }
-
+                    manageEditTask(input, taskManager, fileManager);
                     break;
                 case 5:
                     if (taskManager.getTaskCount() == 0) {
@@ -204,16 +60,10 @@ public class Main {
                         break;
                     }
 
-                    taskManager.viewTasks();
-
-                    int deleteNumber = InputValidator.getValidTaskNumber(
-                            input, taskManager.getTaskCount()
-                    );
+                    int deleteNumber = selectTask(input, taskManager);
 
                     taskManager.deleteTask(deleteNumber);
-                    if (!fileManager.saveTasks(taskManager)) {
-                        System.out.println("Warning: Changes could not be saved!");
-                    }
+                    saveTasks(fileManager, taskManager);
                     break;
                 case 6:
                     System.out.println("Exiting...");
@@ -224,5 +74,177 @@ public class Main {
             }
         }
         input.close();
+    }
+    public static void displayMainMenu() {
+
+        System.out.println("\n===== Student Task Manager =====");
+        System.out.println("1. Add Task");
+        System.out.println("2. View Tasks");
+        System.out.println("3. Change Completion Status");
+        System.out.println("4. Edit Task");
+        System.out.println("5. Delete Task");
+        System.out.println("6. Exit");
+    }
+    public static void saveTasks(TaskFileManager fileManager,
+                                 TaskManager taskManager) {
+
+        if (!fileManager.saveTasks(taskManager)) {
+            System.out.println("Warning: Changes could not be saved!");
+        }
+    }
+    public static void manageCompletionStatus(
+            Scanner input,
+            TaskManager taskManager,
+            TaskFileManager fileManager) {
+
+        if (taskManager.getTaskCount() == 0) {
+            System.out.println("No tasks available!");
+            return;
+        }
+
+        boolean editingStatus = true;
+
+        while (editingStatus) {
+
+            System.out.println("\n===== Change Completion Status =====");
+            System.out.println("1. Mark as Completed");
+            System.out.println("2. Mark as Incomplete");
+            System.out.println("3. Back to Main Menu");
+
+            System.out.print("Enter your choice: ");
+            int statusChoice = InputValidator.getValidChoice(input);
+
+            switch (statusChoice) {
+
+                case 1:
+                case 2:
+
+                    int taskNumber = selectTask(input, taskManager);
+
+                    boolean completed = (statusChoice == 1);
+
+                    boolean updated = taskManager.updateCompletionStatus(
+                            taskNumber, completed);
+
+                    if (updated) {
+
+                        if (completed) {
+                            System.out.println("Task marked as completed!");
+                        } else {
+                            System.out.println("Task marked as incomplete!");
+                        }
+
+                        saveTasks(fileManager, taskManager);
+
+                    } else {
+                        System.out.println("Could not update task. Invalid task number!");
+                    }
+                    break;
+
+                case 3:
+                    System.out.println("Returning to main menu...");
+                    editingStatus = false;
+                    break;
+
+                default:
+                    System.out.println("Invalid choice!");
+                    break;
+            }
+        }
+    }
+    public static void manageEditTask(
+            Scanner input,
+            TaskManager taskManager,
+            TaskFileManager fileManager) {
+
+        if (taskManager.getTaskCount() == 0) {
+            System.out.println("No tasks available!");
+            return;
+        }
+
+        boolean editing = true;
+
+        while (editing) {
+
+            System.out.println("\n===== Edit Task =====");
+            System.out.println("1. Edit Title");
+            System.out.println("2. Edit Deadline");
+            System.out.println("3. Edit Both");
+            System.out.println("4. Back to Main Menu");
+
+            System.out.print("Enter your choice: ");
+            int editChoice = InputValidator.getValidChoice(input);
+
+            switch (editChoice) {
+
+                case 1:
+                    // Edit title
+
+                    int titleTaskNumber = selectTask(input, taskManager);
+
+                    String newTitle = InputValidator.getValidTitle(input);
+
+                    boolean titleUpdated = taskManager.editTaskDetails(
+                            titleTaskNumber, newTitle,null);
+
+                    if (titleUpdated) {
+                        System.out.println("Task title updated successfully!");
+                        saveTasks(fileManager, taskManager);
+                    } else {
+                        System.out.println("Duplicate task! Cannot update title.");
+                    }
+                    break;
+
+                case 2:
+                    // Edit deadline
+                    int deadlineTaskNumber = selectTask(input, taskManager);
+
+                    String newDeadline = InputValidator.getValidDate(input);
+
+                    boolean deadlineUpdated = taskManager.editTaskDetails(
+                            deadlineTaskNumber,null, newDeadline);
+
+                    if (deadlineUpdated) {
+                        System.out.println("Task deadline updated successfully!");
+                        saveTasks(fileManager, taskManager);
+                    } else {
+                        System.out.println("Duplicate task! Cannot update deadline.");
+                    }
+                    break;
+
+                case 3:
+                    // Edit both title and deadline
+                    int bothTaskNumber = selectTask(input, taskManager);
+
+                    String updatedTitle = InputValidator.getValidTitle(input);
+                    String updatedDeadline = InputValidator.getValidDate(input);
+
+                    boolean detailsUpdated = taskManager.editTaskDetails(
+                            bothTaskNumber, updatedTitle, updatedDeadline);
+
+                    if (detailsUpdated) {
+                        System.out.println("Task updated successfully!");
+                        saveTasks(fileManager, taskManager);
+                    } else {
+                        System.out.println("Duplicate task! Cannot update task.");
+                    }
+                    break;
+
+                case 4:
+                    System.out.println("Returning to main menu...");
+                    editing = false;
+                    break;
+
+                default:
+                    System.out.println("Invalid edit choice!");
+                    break;
+            }
+        }
+    }
+    public static int selectTask(Scanner input, TaskManager taskManager) {
+
+        taskManager.viewTasks();
+
+        return InputValidator.getValidTaskNumber(input, taskManager.getTaskCount());
     }
 }
