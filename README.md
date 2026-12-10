@@ -1,45 +1,84 @@
 # Student Task & Deadline Manager
 
-A console-based task management application built using Java.
+A console-based Java application that helps students manage their academic tasks, deadlines, and completion status.
 
 ## Features
-- Add new tasks with deadlines
-- View all tasks
-- Mark tasks as completed
-- Edit existing task titles and deadlines
-- Delete tasks
-- Validate empty task titles
-- Validate deadline formats
-- Prevent past deadlines
-- Validate task numbers
-- Handle invalid menu inputs
+
+- Add new tasks with titles and deadlines.
+- View all saved tasks.
+- Mark tasks as completed or incomplete.
+- Edit task titles and deadlines.
+- Delete tasks.
+- Validate user input.
+- Prevent duplicate tasks.
+- Reject empty titles and invalid or past deadlines.
+- Automatically save tasks to a file.
+- Load previously saved tasks when the application starts.
+- Validate task data when loading from a file.
 
 ## Technologies Used
+
 - Java
-- Object-Oriented Programming
+- IntelliJ IDEA
+- File Handling
 - ArrayList
-- Scanner
-- LocalDate (Java Date API)
+- Java Date and Time API
+
+## Project Structure
+
+- `Main.java` – Main menu and application control.
+- `Task.java` – Task model and task properties.
+- `TaskManager.java` – Task management operations.
+- `InputValidator.java` – Input validation.
+- `TaskFileManager.java` – Saving and loading tasks.
+
+## Data Storage
+
+The application uses a text file (`tasks.txt`) to store task information.
+
+Tasks are automatically loaded when the application starts and saved when changes are made.
 
 ## Concepts Practiced
+
+- Object-Oriented Programming
 - Classes and Objects
-- Constructors
 - Encapsulation
-- Getters and Setters
 - ArrayList
-- Loops and Switch Statements
-- Input Validation
 - Exception Handling
-- Date Validation
+- Input Validation
+- File Handling
+- Java Date and Time API
+- Git and GitHub
 
-## How to Run
-1. Download or clone this repository.
-2. Open the project in IntelliJ IDEA.
-3. Run Main.java.
+## Version History
 
-## Current Limitations
-- Tasks are stored temporarily in memory.
-- Tasks are not saved after the program exits.
+### Version 1.0
+- Basic task creation and viewing.
 
-## Version
-Version 1.2 – Improved input validation and task-number validation.
+### Version 1.1
+- Added task editing and deletion.
+- Added completion status management.
+
+### Version 1.2
+- Improved input validation.
+- Added deadline validation.
+
+### Version 1.3
+- Added file-based storage.
+- Added automatic task loading and saving.
+- Added duplicate task prevention.
+- Improved file handling and validation.
+- Improved menu navigation.
+
+## Future Improvements
+
+- Search tasks by title.
+- Sort and filter tasks.
+- Add task priorities and categories.
+- Introduce database storage.
+- Improve application testing and error handling.
+
+---
+
+**Current Version:** 1.3  
+**Project Status:** Ongoing
