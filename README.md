@@ -53,22 +53,33 @@ Tasks are automatically loaded when the application starts and saved when change
 ## Version History
 
 ### Version 1.0
+
 - Basic task creation and viewing.
 
 ### Version 1.1
+
 - Added task editing and deletion.
 - Added completion status management.
 
 ### Version 1.2
+
 - Improved input validation.
 - Added deadline validation.
 
 ### Version 1.3
+
 - Added file-based storage.
 - Added automatic task loading and saving.
 - Added duplicate task prevention.
 - Improved file handling and validation.
 - Improved menu navigation.
+
+### Version 1.3.1
+
+- Refactored code using reusable helper methods.
+- Improved code organization.
+- Reduced repeated code.
+- Improved task selection and menu handling.
 
 ## Future Improvements
 
@@ -80,5 +91,5 @@ Tasks are automatically loaded when the application starts and saved when change
 
 ---
 
-**Current Version:** 1.3  
+**Current Version:** 1.3.1  
 **Project Status:** Ongoing
