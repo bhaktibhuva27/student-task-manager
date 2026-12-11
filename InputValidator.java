@@ -36,6 +36,19 @@ public class InputValidator {
         }
     }
 
+    public static int getValidChoice(Scanner input, int min, int max) {
+        while (true) {
+            int choice = getValidChoice(input);
+
+            if (choice >= min && choice <= max) {
+                return choice;
+            }
+
+            System.out.println("Invalid choice! Please enter a number between "
+                    + min + " and " + max + ".");
+            System.out.print("Enter your choice again: ");
+        }
+    }
     public static String getValidDate(Scanner input) {
         while (true) {
             System.out.print("Enter deadline (YYYY-MM-DD): ");

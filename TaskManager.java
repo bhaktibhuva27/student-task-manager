@@ -39,7 +39,6 @@ public class TaskManager {
             System.out.println("-------------------");
         }
     }
-
     public int getTaskCount(){
         return tasks.size();
     }
@@ -65,8 +64,7 @@ public class TaskManager {
     public Task getTaskAt(int index){
         return tasks.get(index);
     }
-    private boolean isDuplicateTask(
-            String title, String deadline, int excludedTaskNumber) {
+    private boolean isDuplicateTask(String title, String deadline, int excludedTaskNumber) {
 
         for (int i = 0; i < tasks.size(); i++) {
 
@@ -90,8 +88,7 @@ public class TaskManager {
 
         return false;
     }
-    public boolean editTaskDetails(
-            int taskNumber, String newTitle, String newDeadline) {
+    public boolean editTaskDetails(int taskNumber, String newTitle, String newDeadline) {
 
         if (taskNumber < 1 || taskNumber > tasks.size()) {
             return false;
@@ -114,5 +111,26 @@ public class TaskManager {
         task.setDeadline(deadline);
 
         return true;
+    }
+    public void displayTaskSummary() {
+        if (tasks.isEmpty()) {
+            System.out.println("No tasks found!");
+            return;
+        }
+        int totalTasks = tasks.size();
+        int completedTasks = 0;
+        for (Task task : tasks) {
+            if (task.isCompleted()) {
+                completedTasks++;
+            }
+        }
+        int pendingTasks = totalTasks - completedTasks;
+        double completionPercentage =(completedTasks * 100.0) / totalTasks;
+        System.out.println("\n========== TASK SUMMARY ==========");
+        System.out.println("Total Tasks: " + totalTasks);
+        System.out.println("Completed Tasks: " + completedTasks);
+        System.out.println("Pending Tasks: " + pendingTasks);
+        System.out.printf("Completion Percentage: %.2f%%%n",completionPercentage);
+        System.out.println("==================================");
     }
 }

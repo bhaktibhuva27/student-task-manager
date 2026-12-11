@@ -1,7 +1,7 @@
 import java.util.Scanner;
 
 public class Main {
-    public static void main(String[] args) {
+    static void main(String[] args) {
 
         Scanner input = new Scanner(System.in);
         TaskManager taskManager = new TaskManager();
@@ -18,7 +18,7 @@ public class Main {
             displayMainMenu();
 
             System.out.print("Enter your choice: ");
-            int choice = InputValidator.getValidChoice(input);
+            int choice = InputValidator.getValidChoice(input,1,7);
 
             switch (choice) {
 
@@ -62,10 +62,29 @@ public class Main {
 
                     int deleteNumber = selectTask(input, taskManager);
 
-                    taskManager.deleteTask(deleteNumber);
-                    saveTasks(fileManager, taskManager);
+                    Task selectedTask = taskManager.getTaskAt(deleteNumber - 1);
+
+                    System.out.println("\nSelected task:");
+                    selectedTask.displayTask();
+
+                    System.out.println("Are you sure you want to delete this task?");
+                    System.out.println("1. Yes");
+                    System.out.println("2. No");
+                    System.out.print("Enter your choice: ");
+
+                    int confirmation = InputValidator.getValidChoice(input, 1, 2);
+
+                    if (confirmation == 1) {
+                        taskManager.deleteTask(deleteNumber);
+                        saveTasks(fileManager, taskManager);
+                    } else {
+                        System.out.println("Deletion cancelled.");
+                    }
                     break;
                 case 6:
+                    taskManager.displayTaskSummary();
+                    break;
+                case 7:
                     System.out.println("Exiting...");
                     running = false;
                     break;
@@ -83,19 +102,16 @@ public class Main {
         System.out.println("3. Change Completion Status");
         System.out.println("4. Edit Task");
         System.out.println("5. Delete Task");
-        System.out.println("6. Exit");
+        System.out.println("6. View Tasks Summary");
+        System.out.println("7. Exit");
     }
-    public static void saveTasks(TaskFileManager fileManager,
-                                 TaskManager taskManager) {
+    public static void saveTasks(TaskFileManager fileManager, TaskManager taskManager) {
 
         if (!fileManager.saveTasks(taskManager)) {
             System.out.println("Warning: Changes could not be saved!");
         }
     }
-    public static void manageCompletionStatus(
-            Scanner input,
-            TaskManager taskManager,
-            TaskFileManager fileManager) {
+    public static void manageCompletionStatus(Scanner input, TaskManager taskManager, TaskFileManager fileManager) {
 
         if (taskManager.getTaskCount() == 0) {
             System.out.println("No tasks available!");
@@ -112,7 +128,7 @@ public class Main {
             System.out.println("3. Back to Main Menu");
 
             System.out.print("Enter your choice: ");
-            int statusChoice = InputValidator.getValidChoice(input);
+            int statusChoice = InputValidator.getValidChoice(input,1,3);
 
             switch (statusChoice) {
 
@@ -152,10 +168,7 @@ public class Main {
             }
         }
     }
-    public static void manageEditTask(
-            Scanner input,
-            TaskManager taskManager,
-            TaskFileManager fileManager) {
+    public static void manageEditTask(Scanner input, TaskManager taskManager, TaskFileManager fileManager) {
 
         if (taskManager.getTaskCount() == 0) {
             System.out.println("No tasks available!");
@@ -173,7 +186,7 @@ public class Main {
             System.out.println("4. Back to Main Menu");
 
             System.out.print("Enter your choice: ");
-            int editChoice = InputValidator.getValidChoice(input);
+            int editChoice = InputValidator.getValidChoice(input,1,4);
 
             switch (editChoice) {
 

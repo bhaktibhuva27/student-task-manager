@@ -39,7 +39,7 @@ public class Task {
         System.out.println("-------------------------");
         System.out.println("Task: " + title);
         System.out.println("Deadline: " + deadline);
-        System.out.println("Completed: " + completed);
+        System.out.println("Status: " + (completed ? "Completed": "Pending"));
         System.out.println("-------------------------");
     }
 }
