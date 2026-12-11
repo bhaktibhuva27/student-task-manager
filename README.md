@@ -15,6 +15,8 @@ A console-based Java application that helps students manage their academic tasks
 - Automatically save tasks to a file.
 - Load previously saved tasks when the application starts.
 - Validate task data when loading from a file.
+- Display task completion summary with completion percentage.
+- Show task details before confirming deletion.
 
 ## Technologies Used
 
@@ -80,6 +82,8 @@ Tasks are automatically loaded when the application starts and saved when change
 - Improved code organization.
 - Reduced repeated code.
 - Improved task selection and menu handling.
+- Added task completion summary with percentage.
+- Improved deletion confirmation by displaying task details before deletion.
 
 ## Future Improvements
 
