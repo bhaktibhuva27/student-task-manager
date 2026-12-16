@@ -9,6 +9,9 @@ A console-based Java application that helps students manage their academic tasks
 - Mark tasks as completed or incomplete.
 - Edit task titles and deadlines.
 - Delete tasks.
+- Search tasks by title or deadline.
+- Sort tasks by deadline.
+- Filter tasks by completion status.
 - Validate user input.
 - Prevent duplicate tasks.
 - Reject empty titles and invalid or past deadlines.
@@ -50,6 +53,8 @@ Tasks are automatically loaded when the application starts and saved when change
 - Input Validation
 - File Handling
 - Java Date and Time API
+- Helper Methods
+- Method Overloading
 - Git and GitHub
 
 ## Version History
@@ -85,15 +90,22 @@ Tasks are automatically loaded when the application starts and saved when change
 - Added task completion summary with percentage.
 - Improved deletion confirmation by displaying task details before deletion.
 
+### Version 1.4
+
+- Added task searching by title and deadline.
+- Added task sorting by deadline.
+- Added task filtering by completion status.
+- Improved input handling and menu navigation.
+- Improved task management consistency.
+
 ## Future Improvements
 
-- Search tasks by title.
-- Sort and filter tasks.
 - Add task priorities and categories.
 - Introduce database storage.
-- Improve application testing and error handling.
+- Improve application structure using advanced OOP concepts.
+- Expand application testing and error handling.
 
 ---
 
-**Current Version:** 1.3.1  
+**Current Version:** 1.4  
 **Project Status:** Ongoing
