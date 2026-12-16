@@ -1,4 +1,4 @@
-public class Task {
+public abstract class Task {
 
     private String title;
     private String deadline;
@@ -39,6 +39,8 @@ public class Task {
         System.out.println("Task: " + title);
         System.out.println("Deadline: " + deadline);
         System.out.println("Status: " + (completed ? "Completed": "Pending"));
+        displayDetails();
         System.out.println("-------------------------");
     }
+    public abstract void displayDetails();
 }

@@ -57,7 +57,7 @@ public class TaskManager {
     public Task getTaskAt(int index){
         return tasks.get(index);
     }
-    private boolean isDuplicateTask(String title, String deadline, int excludedTaskNumber) {
+    public boolean isDuplicateTask(String title, String deadline, int excludedTaskNumber) {
 
         for (int i = 0; i < tasks.size(); i++) {
 

@@ -34,18 +34,43 @@ public class TaskFileManager {
         Path tempFile = Path.of("tasks.tmp");
         Path originalFile = Path.of("tasks.txt");
 
-
         try (FileWriter writer = new FileWriter(tempFile.toFile())) {
 
             for (int i = 0; i < taskManager.getTaskCount(); i++) {
 
                 Task task = taskManager.getTaskAt(i);
 
-                String title = task.getTitle();
-                String deadline = task.getDeadline();
-                boolean completed = task.isCompleted();
+                if (task instanceof AssignmentTask) {
 
-                writer.write(title + "|" + deadline + "|" + completed + "\n");
+                    AssignmentTask assignment = (AssignmentTask) task;
+
+                    writer.write(
+                            "ASSIGNMENT|" +
+                                    task.getTitle() + "|" +
+                                    task.getDeadline() + "|" +
+                                    task.isCompleted() + "|" +
+                                    assignment.getSubject() + "|" +
+                                    assignment.getSubmissionType() + "\n"
+                    );
+
+                } else if (task instanceof ExamTask) {
+
+                    ExamTask exam = (ExamTask) task;
+
+                    writer.write(
+                            "EXAM|" +
+                                    task.getTitle() + "|" +
+                                    task.getDeadline() + "|" +
+                                    task.isCompleted() + "|" +
+                                    exam.getSubject() + "|" +
+                                    exam.getExamType() + "\n"
+                    );
+                }
+                else {
+
+                System.out.println("Unsupported task type! Could not save tasks.");
+                return false;
+                }
             }
 
         } catch (IOException e) {
@@ -68,11 +93,7 @@ public class TaskFileManager {
 
             // Atomic move is not supported, so use a normal replacement.
             try {
-                Files.move(
-                        tempFile,
-                        originalFile,
-                        StandardCopyOption.REPLACE_EXISTING
-                );
+                Files.move(tempFile,originalFile,StandardCopyOption.REPLACE_EXISTING);
 
                 return true;
 
@@ -95,46 +116,97 @@ public class TaskFileManager {
             int loadedCount = 0;
 
             while ((line = reader.readLine()) != null) {
-
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
                 String[] details = line.split("\\|", -1);
 
-                // Check the number of fields
-                if (details.length != 3) {
+                Task task = null;
+
+                // Load old three-field records
+                if (details.length == 3) {
+
+                    String title = details[0].trim();
+                    String deadline = details[1].trim();
+                    String completedValue = details[2].trim();
+                    if (title.isEmpty()) {
+                        System.out.println("Skipping invalid task record!");
+                        continue;
+                    }
+
+                    try {
+                        LocalDate.parse(deadline);
+                    } catch (DateTimeParseException e) {
+                        System.out.println("Skipping invalid task record!");
+                        continue;
+                    }
+
+                    if (!completedValue.equals("true")
+                            && !completedValue.equals("false")) {
+                        System.out.println("Skipping invalid task record!");
+                        continue;
+                    }
+
+                    task = new AssignmentTask(
+                            title, deadline, "General", "Not specified"
+                    );
+
+                    task.setCompleted(Boolean.parseBoolean(completedValue));
+
+                }
+
+                // Load new six-field records
+                else if (details.length == 6) {
+
+                    String type = details[0].trim();
+                    String title = details[1].trim();
+                    String deadline = details[2].trim();
+                    String completedValue = details[3].trim();
+                    String subject = details[4].trim();
+                    String taskType = details[5].trim();
+
+                    if (title.isEmpty() || subject.isEmpty()
+                            || taskType.isEmpty()) {
+                        System.out.println("Skipping invalid task record!");
+                        continue;
+                    }
+
+                    try {
+                        LocalDate.parse(deadline);
+                    } catch (DateTimeParseException e) {
+                        System.out.println("Skipping invalid task record!");
+                        continue;
+                    }
+
+                    if (!completedValue.equals("true")
+                            && !completedValue.equals("false")) {
+                        System.out.println("Skipping invalid task record!");
+                        continue;
+                    }
+
+                    if (type.equals("ASSIGNMENT")) {
+
+                        task = new AssignmentTask(
+                                title, deadline, subject, taskType
+                        );
+
+                    } else if (type.equals("EXAM")) {
+
+                        task = new ExamTask(
+                                title, deadline, subject, taskType
+                        );
+
+                    } else {
+                        System.out.println("Skipping invalid task record!");
+                        continue;
+                    }
+
+                    task.setCompleted(Boolean.parseBoolean(completedValue));
+
+                } else {
                     System.out.println("Skipping invalid task record!");
                     continue;
                 }
-
-                String title = details[0].trim();
-                String deadline = details[1].trim();
-
-                // Validate title
-                if (title.isEmpty()) {
-                    System.out.println("Skipping invalid task record!");
-                    continue;
-                }
-
-                // Validate deadline
-                try {
-                    LocalDate.parse(deadline);
-                } catch (DateTimeParseException e) {
-                    System.out.println("Skipping invalid task record!");
-                    continue;
-                }
-
-                // Validate completion status
-                if (!details[2].equals("true")
-                        && !details[2].equals("false")) {
-
-                    System.out.println("Skipping invalid task record!");
-                    continue;
-                }
-
-                boolean completed =
-                        Boolean.parseBoolean(details[2]);
-
-                // Create and restore task
-                Task task = new Task(title, deadline);
-                task.setCompleted(completed);
 
                 boolean added = taskManager.addTask(task);
 
@@ -145,18 +217,18 @@ public class TaskFileManager {
                 }
             }
 
-            // Display loading result
             if (loadedCount == 0) {
                 System.out.println("No saved tasks found!");
             } else {
-                System.out.println(
-                        loadedCount + " tasks loaded successfully!");
+                System.out.println(loadedCount + " tasks loaded successfully!");
             }
+
             return true;
 
         } catch (IOException e) {
-            System.out.println("Error loading tasks: "+ e.getMessage());
+            System.out.println("Error loading tasks: " + e.getMessage());
             return false;
         }
     }
+
 }

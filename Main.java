@@ -28,34 +28,14 @@ public class Main {
             switch (choice) {
 
                 case 1:
-
-                    String title = InputValidator.getValidTitle(input, "Enter task title: ");
-                    String deadline = InputValidator.getValidDate(input);
-
-                    Task task = new Task(title, deadline);
-
-                    boolean added = taskManager.addTask(task);
-
-                    if (added) {
-                        if (fileManager.saveTasks(taskManager)) {
-                            System.out.println("Task added and saved successfully!");
-                        } else {
-                            System.out.println("Task added, but could not be saved!");
-                        }
-                    } else {
-                        System.out.println("Duplicate task! A task with the same title and deadline already exists.");
-                    }
-
+                    addTask(input, taskManager, fileManager);
                     break;
                 case 2:
                     taskManager.viewTasks();
                     break;
-
-
                 case 3:
                     manageCompletionStatus(input, taskManager, fileManager);
                     break;
-
                 case 4:
                     manageEditTask(input, taskManager, fileManager);
                     break;
@@ -154,6 +134,48 @@ public class Main {
         System.out.println("8. Sort Tasks by Deadline");
         System.out.println("9. Filter Tasks by Status");
         System.out.println("10. Exit");
+    }
+    public static void addTask(Scanner input, TaskManager taskManager,TaskFileManager fileManager) {
+
+        System.out.println("\n===== SELECT TASK TYPE =====");
+        System.out.println("1. Assignment");
+        System.out.println("2. Exam");
+
+        System.out.print("Enter your choice: ");
+        int taskType = InputValidator.getValidChoice(input, 1, 2);
+
+        String title = InputValidator.getValidTitle(input, "Enter task title: ");
+        String deadline = InputValidator.getValidDate(input);
+        if (taskManager.isDuplicateTask(title, deadline, 0)) {
+            System.out.println("Duplicate task! A task with the same title and deadline already exists.");
+            return;
+        }
+
+        Task task;
+
+        if (taskType == 1) {
+            String subject = InputValidator.getValidText(input, "Enter subject: ","Subject");
+            String submissionType = InputValidator.getValidText(input, "Enter submission type: ","Submission type");
+
+            task = new AssignmentTask(title, deadline, subject, submissionType);
+
+        } else {
+            String subject = InputValidator.getValidText(input, "Enter subject: ","Subject");
+            String examType = InputValidator.getValidText(input, "Enter exam type: ","Exam type");
+            task = new ExamTask(title, deadline, subject, examType);
+        }
+
+        boolean added = taskManager.addTask(task);
+
+        if (added) {
+            if (fileManager.saveTasks(taskManager)) {
+                System.out.println("Task added and saved successfully!");
+            } else {
+                System.out.println("Task added, but could not be saved!");
+            }
+        } else {
+            System.out.println("Duplicate task! A task with the same title and deadline already exists.");
+        }
     }
     public static void saveTasks(TaskFileManager fileManager, TaskManager taskManager) {
 

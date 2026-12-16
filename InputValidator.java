@@ -77,6 +77,25 @@ public class InputValidator {
             }
         }
     }
+    public static String getValidText(Scanner input, String message, String fieldName) {
+
+        System.out.print(message);
+        String text = readInput(input).trim();
+
+        while (text.isEmpty() || text.contains("|")) {
+
+            if (text.isEmpty()) {
+                System.out.println(fieldName + " cannot be empty!");
+            } else {
+                System.out.println(fieldName + " cannot contain the | character!");
+            }
+
+            System.out.print("Please enter again: ");
+            text = readInput(input).trim();
+        }
+
+        return text;
+    }
     public static int getValidTaskNumber(Scanner input, int taskCount) {
         while (true) {
 
