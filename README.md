@@ -4,8 +4,8 @@ A console-based Java application that helps students manage their academic tasks
 
 ## Features
 
-- Add new tasks with titles and deadlines.
-- View all saved tasks.
+- Add new Assignment and Exam tasks with titles and deadlines.
+- View all saved tasks with task-specific details.
 - Mark tasks as completed or incomplete.
 - Edit task titles and deadlines.
 - Delete tasks.
@@ -32,7 +32,9 @@ A console-based Java application that helps students manage their academic tasks
 ## Project Structure
 
 - `Main.java` – Main menu and application control.
-- `Task.java` – Task model and task properties.
+- `Task.java` – Abstract parent class containing common task properties and methods.
+- `AssignmentTask.java` – Assignment-specific task implementation.
+- `ExamTask.java` – Exam-specific task implementation.
 - `TaskManager.java` – Task management operations.
 - `InputValidator.java` – Input validation.
 - `TaskFileManager.java` – Saving and loading tasks.
@@ -43,11 +45,17 @@ The application uses a text file (`tasks.txt`) to store task information.
 
 Tasks are automatically loaded when the application starts and saved when changes are made.
 
+The application supports both legacy task records and the updated format for Assignment and Exam tasks.
+
 ## Concepts Practiced
 
 - Object-Oriented Programming
 - Classes and Objects
 - Encapsulation
+- Abstraction
+- Inheritance
+- Runtime Polymorphism
+- Method Overriding
 - ArrayList
 - Exception Handling
 - Input Validation
@@ -98,14 +106,25 @@ Tasks are automatically loaded when the application starts and saved when change
 - Improved input handling and menu navigation.
 - Improved task management consistency.
 
+### Version 2.0
+
+- Introduced an abstract Task parent class.
+- Added AssignmentTask and ExamTask subclasses.
+- Implemented inheritance to reuse common task properties and methods.
+- Implemented runtime polymorphism using method overriding.
+- Added task-specific details for assignments and exams.
+- Updated task creation, display, and file storage to support different task types.
+- Maintained backward compatibility with previously saved task records.
+
 ## Future Improvements
 
 - Add task priorities and categories.
 - Introduce database storage.
 - Improve application structure using advanced OOP concepts.
+- Develop a graphical user interface.
 - Expand application testing and error handling.
 
 ---
 
-**Current Version:** 1.4  
+**Current Version:** 2.0  
 **Project Status:** Ongoing
