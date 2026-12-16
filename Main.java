@@ -1,13 +1,18 @@
+import java.time.LocalDate;
 import java.util.Scanner;
 
 public class Main {
-    static void main(String[] args) {
+    public static void main(String[] args) {
 
         Scanner input = new Scanner(System.in);
         TaskManager taskManager = new TaskManager();
         TaskFileManager fileManager = new TaskFileManager();
         fileManager.createTaskFile();
-        fileManager.loadTasks(taskManager);
+        if (!fileManager.loadTasks(taskManager)) {
+            System.out.println("Cannot safely start the application because tasks could not be loaded.");
+            input.close();
+            return;
+        }
 
         boolean running = true;
 
@@ -18,13 +23,13 @@ public class Main {
             displayMainMenu();
 
             System.out.print("Enter your choice: ");
-            int choice = InputValidator.getValidChoice(input,1,7);
+            int choice = InputValidator.getValidChoice(input,1,10);
 
             switch (choice) {
 
                 case 1:
 
-                    String title = InputValidator.getValidTitle(input);
+                    String title = InputValidator.getValidTitle(input, "Enter task title: ");
                     String deadline = InputValidator.getValidDate(input);
 
                     Task task = new Task(title, deadline);
@@ -85,6 +90,48 @@ public class Main {
                     taskManager.displayTaskSummary();
                     break;
                 case 7:
+                    if (taskManager.getTaskCount() == 0) {
+                        System.out.println("No tasks available!");
+                        break;
+                    }
+
+                    System.out.println("1. Search by Title");
+                    System.out.println("2. Search by Deadline");
+                    System.out.print("Enter your choice: ");
+
+                    int searchChoice = InputValidator.getValidChoice(input, 1, 2);
+
+                    boolean found;
+
+                    if (searchChoice == 1) {
+                        System.out.print("Enter search keyword: ");
+                        String keyword = InputValidator.readInput(input);
+
+                        found = taskManager.searchTasks(keyword);
+
+                    } else {
+                        String date = InputValidator.getValidDate(input, true);
+                        found = taskManager.searchTasks(LocalDate.parse(date));
+                    }
+
+                    if (!found) {
+                        System.out.println("No matching tasks found!");
+                    }
+                    break;
+                case 8:
+                    taskManager.sortTasksByDeadline();
+                    break;
+                case 9:
+                    System.out.println("\n===== FILTER TASKS =====");
+                    System.out.println("1. Pending Tasks");
+                    System.out.println("2. Completed Tasks");
+                    System.out.println("3. Back to Main Menu");
+
+                    int filterChoice = InputValidator.getValidChoice(input, 1, 3);
+                    if(filterChoice == 3) break;
+                    taskManager.filterTasksByStatus(filterChoice);
+                    break;
+                case 10:
                     System.out.println("Exiting...");
                     running = false;
                     break;
@@ -103,7 +150,10 @@ public class Main {
         System.out.println("4. Edit Task");
         System.out.println("5. Delete Task");
         System.out.println("6. View Tasks Summary");
-        System.out.println("7. Exit");
+        System.out.println("7. Search Tasks");
+        System.out.println("8. Sort Tasks by Deadline");
+        System.out.println("9. Filter Tasks by Status");
+        System.out.println("10. Exit");
     }
     public static void saveTasks(TaskFileManager fileManager, TaskManager taskManager) {
 
@@ -195,7 +245,7 @@ public class Main {
 
                     int titleTaskNumber = selectTask(input, taskManager);
 
-                    String newTitle = InputValidator.getValidTitle(input);
+                    String newTitle = InputValidator.getValidTitle(input, "Enter task title: ");
 
                     boolean titleUpdated = taskManager.editTaskDetails(
                             titleTaskNumber, newTitle,null);
@@ -229,7 +279,7 @@ public class Main {
                     // Edit both title and deadline
                     int bothTaskNumber = selectTask(input, taskManager);
 
-                    String updatedTitle = InputValidator.getValidTitle(input);
+                    String updatedTitle = InputValidator.getValidTitle(input, "Enter task title: ");
                     String updatedDeadline = InputValidator.getValidDate(input);
 
                     boolean detailsUpdated = taskManager.editTaskDetails(

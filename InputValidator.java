@@ -1,13 +1,19 @@
-
 import java.util.Scanner;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
 public class InputValidator {
 
-    public static String getValidTitle(Scanner input) {
-        System.out.print("Enter task title: ");
-        String title = input.nextLine();
+    public static String readInput(Scanner input) {
+        if(!input.hasNextLine()) {
+            System.out.println("\nInput ended. Exiting...");
+            System.exit(0);
+        }
+        return input.nextLine();
+    }
+    public static String getValidTitle(Scanner input,String message) {
+        System.out.print(message);
+        String title = readInput(input);
 
         while (title.trim().isEmpty() || title.contains("|")) {
             if (title.trim().isEmpty()) {
@@ -17,25 +23,23 @@ public class InputValidator {
             }
 
             System.out.print("Enter task title again: ");
-            title = input.nextLine();
+            title = readInput(input);
         }
 
         return title.trim();
     }
-
     public static int getValidChoice(Scanner input) {
         while (true) {
-            String choice = input.nextLine();
+            String choice = readInput(input);
 
             try {
-                return Integer.parseInt(choice);
+                return Integer.parseInt(choice.trim());
             } catch (NumberFormatException e) {
                 System.out.println("Invalid input! Please enter a number.");
                 System.out.print("Enter your choice again: ");
             }
         }
     }
-
     public static int getValidChoice(Scanner input, int min, int max) {
         while (true) {
             int choice = getValidChoice(input);
@@ -50,14 +54,18 @@ public class InputValidator {
         }
     }
     public static String getValidDate(Scanner input) {
+        return getValidDate(input, false);
+    }
+    public static String getValidDate(Scanner input,boolean allowPastDate) {
         while (true) {
             System.out.print("Enter deadline (YYYY-MM-DD): ");
-            String date = input.nextLine();
+            String date = readInput(input);
 
             try {
+                date = date.trim();
                 LocalDate enteredDate = LocalDate.parse(date);
 
-                if (enteredDate.isBefore(LocalDate.now())) {
+                if (!allowPastDate && enteredDate.isBefore(LocalDate.now())) {
                     System.out.println("Deadline cannot be in the past!");
                     continue;
                 }
@@ -73,12 +81,12 @@ public class InputValidator {
         while (true) {
 
             System.out.print("Enter task number: ");
-            String number = input.nextLine();
+            String number = readInput(input);
 
             int taskNumber;
 
             try {
-                taskNumber = Integer.parseInt(number);
+                taskNumber = Integer.parseInt(number.trim());
             } catch (NumberFormatException e) {
                 System.out.println("Invalid input! Please enter a valid task number.");
                 continue;

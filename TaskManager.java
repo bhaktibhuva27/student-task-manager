@@ -1,4 +1,7 @@
 import java.util.ArrayList;
+import java.time.LocalDate;
+import java.util.Comparator;
+
 public class TaskManager {
     private ArrayList<Task> tasks;
     public TaskManager() {
@@ -6,18 +9,8 @@ public class TaskManager {
     }
     public boolean addTask(Task task) {
 
-        for (Task existingTask : tasks) {
-
-            boolean sameTitle = existingTask.getTitle()
-                    .trim()
-                    .equalsIgnoreCase(task.getTitle().trim());
-
-            boolean sameDeadline = existingTask.getDeadline()
-                    .equals(task.getDeadline());
-
-            if (sameTitle && sameDeadline) {
-                return false;
-            }
+        if (isDuplicateTask(task.getTitle(), task.getDeadline(), 0)) {
+            return false;
         }
 
         tasks.add(task);
@@ -132,5 +125,76 @@ public class TaskManager {
         System.out.println("Pending Tasks: " + pendingTasks);
         System.out.printf("Completion Percentage: %.2f%%%n",completionPercentage);
         System.out.println("==================================");
+    }
+    public boolean searchTasks(String keyword) {
+        keyword = keyword.trim().toLowerCase();
+        if (keyword.isEmpty()) {
+            return false;
+        }
+        boolean found = false;
+        for(Task task : tasks){
+            if(task.getTitle().toLowerCase().contains(keyword)){
+                System.out.println("Task Number: " + (tasks.indexOf(task)+ 1));
+                task.displayTask();
+                found = true;
+            }
+        }
+        return found;
+    }
+    public boolean searchTasks(LocalDate deadline){
+        boolean found = false;
+        for(Task task : tasks){
+            if (LocalDate.parse(task.getDeadline()).equals(deadline)){
+                System.out.println("Task Number: " + (tasks.indexOf(task)+ 1));
+                task.displayTask();
+                found = true;
+            }
+        }
+        return found;
+    }
+    public void sortTasksByDeadline() {
+
+        if (tasks.isEmpty()) {
+            System.out.println("No tasks found!");
+            return;
+        }
+
+        ArrayList<Task> sortedTasks = new ArrayList<>(tasks);
+
+        sortedTasks.sort(
+                Comparator.comparing(task ->
+                        LocalDate.parse(task.getDeadline())
+                )
+        );
+
+        System.out.println("\n===== TASKS SORTED BY DEADLINE =====");
+
+        for (Task task : sortedTasks) {
+            System.out.println("Task Number: " + (tasks.indexOf(task)+1));
+            task.displayTask();
+        }
+    }
+    public void filterTasksByStatus(int statusChoice) {
+        if (tasks.isEmpty()) {
+            System.out.println("No tasks found!");
+            return;
+        }
+
+        boolean found = false;
+
+        System.out.println("\n===== FILTERED TASKS =====");
+
+        for (Task task : tasks) {
+
+            if ((statusChoice == 1 && !task.isCompleted()) ||(statusChoice == 2 && task.isCompleted())) {
+                System.out.println("Task Number: " + (tasks.indexOf(task) + 1));
+                task.displayTask();
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No matching tasks found!");
+        }
     }
 }

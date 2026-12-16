@@ -29,7 +29,6 @@ public class TaskFileManager {
             System.out.println("Error creating file!");
         }
     }
-
     public boolean saveTasks(TaskManager taskManager) {
 
         Path tempFile = Path.of("tasks.tmp");
@@ -87,8 +86,7 @@ public class TaskFileManager {
             return false;
         }
     }
-
-    public void loadTasks(TaskManager taskManager) {
+    public boolean loadTasks(TaskManager taskManager) {
 
         try (BufferedReader reader = new BufferedReader(
                 new FileReader("tasks.txt"))) {
@@ -154,9 +152,11 @@ public class TaskFileManager {
                 System.out.println(
                         loadedCount + " tasks loaded successfully!");
             }
+            return true;
 
         } catch (IOException e) {
-            System.out.println("Error loading tasks!");
+            System.out.println("Error loading tasks: "+ e.getMessage());
+            return false;
         }
     }
 }
