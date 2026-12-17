@@ -2,3 +2,5 @@
 out/
 build/
 *.class
+tasks.txt
+tasks.tmp
