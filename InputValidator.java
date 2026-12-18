@@ -1,122 +1,81 @@
-import java.util.Scanner;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.Scanner;
 
 public class InputValidator {
+    public static class InputEndedException extends RuntimeException {
+        public InputEndedException() { super("Input stream ended."); }
+    }
 
     public static String readInput(Scanner input) {
-        if(!input.hasNextLine()) {
-            System.out.println("\nInput ended. Exiting...");
-            System.exit(0);
-        }
+        if (!input.hasNextLine()) throw new InputEndedException();
         return input.nextLine();
     }
-    public static String getValidTitle(Scanner input,String message) {
-        System.out.print(message);
-        String title = readInput(input);
 
-        while (title.trim().isEmpty() || title.contains("|")) {
-            if (title.trim().isEmpty()) {
-                System.out.println("Title cannot be empty!");
-            } else {
-                System.out.println("Title cannot contain the | character!");
-            }
-
-            System.out.print("Enter task title again: ");
-            title = readInput(input);
-        }
-
-        return title.trim();
-    }
-    public static int getValidChoice(Scanner input) {
+    // Entering "cancel" returns null. EOF is reported to Main, not System.exit().
+    public static String getValidTitle(Scanner input, String message) {
         while (true) {
-            String choice = readInput(input);
-
-            try {
-                return Integer.parseInt(choice.trim());
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid input! Please enter a number.");
-                System.out.print("Enter your choice again: ");
-            }
+            System.out.print(message + " (or type cancel): ");
+            String value = readInput(input).trim();
+            if (value.equalsIgnoreCase("cancel")) return null;
+            if (value.isEmpty()) System.out.println("Title cannot be empty.");
+            else if (value.contains("|")) System.out.println("Title cannot contain |.");
+            else return value;
         }
     }
+
+    public static String getValidText(Scanner input, String message, String fieldName) {
+        while (true) {
+            System.out.print(message + " (or type cancel): ");
+            String value = readInput(input).trim();
+            if (value.equalsIgnoreCase("cancel")) return null;
+            if (value.isEmpty()) System.out.println(fieldName + " cannot be empty.");
+            else if (value.contains("|")) System.out.println(fieldName + " cannot contain |.");
+            else return value;
+        }
+    }
+
     public static int getValidChoice(Scanner input, int min, int max) {
         while (true) {
-            int choice = getValidChoice(input);
-
-            if (choice >= min && choice <= max) {
-                return choice;
-            }
-
-            System.out.println("Invalid choice! Please enter a number between "
-                    + min + " and " + max + ".");
-            System.out.print("Enter your choice again: ");
+            System.out.print("Enter choice (" + min + "-" + max + "): ");
+            String value = readInput(input).trim();
+            try {
+                int choice = Integer.parseInt(value);
+                if (choice >= min && choice <= max) return choice;
+            } catch (NumberFormatException ignored) { }
+            System.out.println("Invalid choice. Please enter a number from " + min + " to " + max + ".");
         }
     }
-    public static String getValidDate(Scanner input) {
-        return getValidDate(input, false);
-    }
-    public static String getValidDate(Scanner input,boolean allowPastDate) {
+
+    public static LocalDate getValidDate(Scanner input, boolean allowPastDate) {
         while (true) {
-            System.out.print("Enter deadline (YYYY-MM-DD): ");
-            String date = readInput(input);
-
+            System.out.print("Enter deadline (YYYY-MM-DD), or cancel: ");
+            String value = readInput(input).trim();
+            if (value.equalsIgnoreCase("cancel")) return null;
             try {
-                date = date.trim();
-                LocalDate enteredDate = LocalDate.parse(date);
-
-                if (!allowPastDate && enteredDate.isBefore(LocalDate.now())) {
-                    System.out.println("Deadline cannot be in the past!");
+                LocalDate date = LocalDate.parse(value);
+                if (!allowPastDate && date.isBefore(LocalDate.now())) {
+                    System.out.println("Deadline cannot be in the past.");
                     continue;
                 }
-
                 return date;
-
             } catch (DateTimeParseException e) {
-                System.out.println("Invalid date! Please enter again.");
+                System.out.println("Invalid date. Use YYYY-MM-DD.");
             }
         }
     }
-    public static String getValidText(Scanner input, String message, String fieldName) {
 
-        System.out.print(message);
-        String text = readInput(input).trim();
-
-        while (text.isEmpty() || text.contains("|")) {
-
-            if (text.isEmpty()) {
-                System.out.println(fieldName + " cannot be empty!");
-            } else {
-                System.out.println(fieldName + " cannot contain the | character!");
-            }
-
-            System.out.print("Please enter again: ");
-            text = readInput(input).trim();
-        }
-
-        return text;
-    }
-    public static int getValidTaskNumber(Scanner input, int taskCount) {
+    // Prompts for a human task number, then returns the zero-based index used everywhere in TaskManager.
+    public static int getValidTaskIndex(Scanner input, int taskCount) {
         while (true) {
-
-            System.out.print("Enter task number: ");
-            String number = readInput(input);
-
-            int taskNumber;
-
+            System.out.print("Enter task number (or 0 to cancel): ");
+            String value = readInput(input).trim();
             try {
-                taskNumber = Integer.parseInt(number.trim());
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid input! Please enter a valid task number.");
-                continue;
-            }
-
-            if (taskNumber >= 1 && taskNumber <= taskCount) {
-                return taskNumber;
-            }
-
-            System.out.println("Invalid task number! Please try again.");
+                int number = Integer.parseInt(value);
+                if (number == 0) return -1;
+                if (number >= 1 && number <= taskCount) return number - 1;
+            } catch (NumberFormatException ignored) { }
+            System.out.println("Enter a task number between 1 and " + taskCount + ", or 0 to cancel.");
         }
     }
 }
-

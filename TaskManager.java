@@ -1,200 +1,154 @@
-import java.util.ArrayList;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 
 public class TaskManager {
-    private ArrayList<Task> tasks;
-    public TaskManager() {
-        tasks = new ArrayList<>();
-    }
+    private final ArrayList<Task> tasks = new ArrayList<>();
+
     public boolean addTask(Task task) {
-
-        if (isDuplicateTask(task.getTitle(), task.getDeadline(), 0)) {
-            return false;
-        }
-
+        if (task == null || isDuplicateTask(task, -1)) return false;
         tasks.add(task);
         return true;
     }
-    public void viewTasks() {
 
-        if (tasks.isEmpty()) {
-            System.out.println("No tasks found!");
-            return;
-        }
+    // All TaskManager selection methods use zero-based indexes.
+    public int getTaskCount() { return tasks.size(); }
 
-        for (int i = 0; i < tasks.size(); i++) {
-
-            System.out.println("Task Number: " + (i + 1));
-
-            tasks.get(i).displayTask();
-
-            System.out.println("-------------------");
-        }
-    }
-    public int getTaskCount(){
-        return tasks.size();
-    }
-    public boolean updateCompletionStatus(int taskNumber, boolean completed) {
-
-        if (taskNumber < 1 || taskNumber > tasks.size()) {
-            return false;
-        }
-
-        Task task = tasks.get(taskNumber - 1);
-        task.setCompleted(completed);
-
-        return true;
-    }
-    public void deleteTask(int taskNumber){
-        if(taskNumber > tasks.size() || taskNumber < 1){
-            System.out.println("Invalid task number!");
-            return;
-        }
-        tasks.remove(taskNumber-1);
-        System.out.println("Task deleted successfully!");
-    }
-    public Task getTaskAt(int index){
+    public Task getTaskAt(int index) {
+        checkIndex(index);
         return tasks.get(index);
     }
-    public boolean isDuplicateTask(String title, String deadline, int excludedTaskNumber) {
 
+    public List<Task> getTasks() {
+        return List.copyOf(tasks);
+    }
+
+    public boolean updateCompletionStatus(int index, boolean completed) {
+        if (!isValidIndex(index)) return false;
+        tasks.get(index).setCompleted(completed);
+        return true;
+    }
+
+    public boolean deleteTask(int index) {
+        if (!isValidIndex(index)) return false;
+        tasks.remove(index);
+        return true;
+    }
+
+    public boolean isDuplicateTask(Task candidate, int excludedIndex) {
         for (int i = 0; i < tasks.size(); i++) {
+            if (i == excludedIndex) continue;
+            Task existing = tasks.get(i);
 
-            if (i == excludedTaskNumber - 1) {
-                continue;
-            }
+            boolean sameTitle = existing.getTitle().equalsIgnoreCase(candidate.getTitle());
+            boolean sameDeadline = existing.getDeadline().equals(candidate.getDeadline());
+            boolean sameSubject = subjectOf(existing).equalsIgnoreCase(subjectOf(candidate));
+            boolean sameKind = existing.getClass().equals(candidate.getClass());
 
-            Task existingTask = tasks.get(i);
-
-            boolean sameTitle = existingTask.getTitle()
-                    .trim()
-                    .equalsIgnoreCase(title.trim());
-
-            boolean sameDeadline = existingTask.getDeadline()
-                    .equals(deadline);
-
-            if (sameTitle && sameDeadline) {
-                return true;
-            }
+            if (sameTitle && sameDeadline && sameSubject && sameKind) return true;
         }
-
         return false;
     }
-    public boolean editTaskDetails(int taskNumber, String newTitle, String newDeadline) {
 
-        if (taskNumber < 1 || taskNumber > tasks.size()) {
-            return false;
-        }
+    private String subjectOf(Task task) {
+        if (task instanceof AssignmentTask a) return a.getSubject();
+        if (task instanceof ExamTask e) return e.getSubject();
+        return "";
+    }
 
-        Task task = tasks.get(taskNumber - 1);
+    public boolean editTaskDetails(int index, String newTitle, LocalDate newDeadline) {
+        if (!isValidIndex(index)) return false;
+        Task task = tasks.get(index);
+        String title = newTitle == null ? task.getTitle() : newTitle;
+        LocalDate deadline = newDeadline == null ? task.getDeadline() : newDeadline;
 
-        // Use existing values when a field is not being edited.
-        String title = (newTitle == null)
-                ? task.getTitle() : newTitle;
-
-        String deadline = (newDeadline == null)
-                ? task.getDeadline() : newDeadline;
-
-        if (isDuplicateTask(title, deadline, taskNumber)) {
-            return false;
-        }
+        Task candidate = copyWithDetails(task, title, deadline);
+        if (isDuplicateTask(candidate, index)) return false;
 
         task.setTitle(title);
         task.setDeadline(deadline);
-
         return true;
     }
-    public void displayTaskSummary() {
-        if (tasks.isEmpty()) {
-            System.out.println("No tasks found!");
-            return;
+
+    public boolean editSpecificDetails(int index, String subject, String taskType) {
+        if (!isValidIndex(index)) return false;
+        Task task = tasks.get(index);
+        String newSubject = subject == null ? subjectOf(task) : subject.trim();
+        String newType = taskType == null ? typeOf(task) : taskType.trim();
+
+        if (newSubject.isEmpty() || newSubject.contains("|") ||
+                newType.isEmpty() || newType.contains("|")) return false;
+
+        Task candidate;
+        if (task instanceof AssignmentTask)
+            candidate = new AssignmentTask(task.getTitle(), task.getDeadline().toString(), newSubject, newType);
+        else
+            candidate = new ExamTask(task.getTitle(), task.getDeadline().toString(), newSubject, newType);
+
+        if (isDuplicateTask(candidate, index)) return false;
+
+        if (task instanceof AssignmentTask a) {
+            a.setSubject(newSubject);
+            a.setSubmissionType(newType);
+        } else if (task instanceof ExamTask e) {
+            e.setSubject(newSubject);
+            e.setExamType(newType);
         }
-        int totalTasks = tasks.size();
-        int completedTasks = 0;
+        return true;
+    }
+
+    private Task copyWithDetails(Task task, String title, LocalDate deadline) {
+        if (task instanceof AssignmentTask a)
+            return new AssignmentTask(title, deadline.toString(), a.getSubject(), a.getSubmissionType());
+        ExamTask e = (ExamTask) task;
+        return new ExamTask(title, deadline.toString(), e.getSubject(), e.getExamType());
+    }
+
+    private String typeOf(Task task) {
+        if (task instanceof AssignmentTask a) return a.getSubmissionType();
+        return ((ExamTask) task).getExamType();
+    }
+
+    public List<Task> searchTasks(String keyword) {
+        if (keyword == null || keyword.isBlank()) return List.of();
+        String term = keyword.trim().toLowerCase();
+        List<Task> matches = new ArrayList<>();
         for (Task task : tasks) {
-            if (task.isCompleted()) {
-                completedTasks++;
-            }
+            if (task.getTitle().toLowerCase().contains(term) || task.matchesSubject(term))
+                matches.add(task);
         }
-        int pendingTasks = totalTasks - completedTasks;
-        double completionPercentage =(completedTasks * 100.0) / totalTasks;
-        System.out.println("\n========== TASK SUMMARY ==========");
-        System.out.println("Total Tasks: " + totalTasks);
-        System.out.println("Completed Tasks: " + completedTasks);
-        System.out.println("Pending Tasks: " + pendingTasks);
-        System.out.printf("Completion Percentage: %.2f%%%n",completionPercentage);
-        System.out.println("==================================");
+        return matches;
     }
-    public boolean searchTasks(String keyword) {
-        keyword = keyword.trim().toLowerCase();
-        if (keyword.isEmpty()) {
-            return false;
-        }
-        boolean found = false;
-        for(Task task : tasks){
-            if(task.getTitle().toLowerCase().contains(keyword)){
-                System.out.println("Task Number: " + (tasks.indexOf(task)+ 1));
-                task.displayTask();
-                found = true;
-            }
-        }
-        return found;
+
+    public List<Task> searchTasks(LocalDate deadline) {
+        List<Task> matches = new ArrayList<>();
+        for (Task task : tasks)
+            if (task.getDeadline().equals(deadline)) matches.add(task);
+        return matches;
     }
-    public boolean searchTasks(LocalDate deadline){
-        boolean found = false;
-        for(Task task : tasks){
-            if (LocalDate.parse(task.getDeadline()).equals(deadline)){
-                System.out.println("Task Number: " + (tasks.indexOf(task)+ 1));
-                task.displayTask();
-                found = true;
-            }
-        }
-        return found;
+
+    public List<Task> sortTasksByDeadline() {
+        List<Task> sorted = new ArrayList<>(tasks);
+        sorted.sort(Comparator.comparing(Task::getDeadline).thenComparing(Task::getTitle, String.CASE_INSENSITIVE_ORDER));
+        return sorted;
     }
-    public void sortTasksByDeadline() {
 
-        if (tasks.isEmpty()) {
-            System.out.println("No tasks found!");
-            return;
-        }
-
-        ArrayList<Task> sortedTasks = new ArrayList<>(tasks);
-
-        sortedTasks.sort(
-                Comparator.comparing(task ->
-                        LocalDate.parse(task.getDeadline())
-                )
-        );
-
-        System.out.println("\n===== TASKS SORTED BY DEADLINE =====");
-
-        for (Task task : sortedTasks) {
-            System.out.println("Task Number: " + (tasks.indexOf(task)+1));
-            task.displayTask();
-        }
+    public List<Task> filterTasksByStatus(boolean completed) {
+        List<Task> filtered = new ArrayList<>();
+        for (Task task : tasks)
+            if (task.isCompleted() == completed) filtered.add(task);
+        return filtered;
     }
-    public void filterTasksByStatus(int statusChoice) {
-        if (tasks.isEmpty()) {
-            System.out.println("No tasks found!");
-            return;
-        }
 
-        boolean found = false;
+    public int getCompletedCount() {
+        int count = 0;
+        for (Task task : tasks) if (task.isCompleted()) count++;
+        return count;
+    }
 
-        System.out.println("\n===== FILTERED TASKS =====");
-
-        for (Task task : tasks) {
-
-            if ((statusChoice == 1 && !task.isCompleted()) ||(statusChoice == 2 && task.isCompleted())) {
-                System.out.println("Task Number: " + (tasks.indexOf(task) + 1));
-                task.displayTask();
-                found = true;
-            }
-        }
-
-        if (!found) {
-            System.out.println("No matching tasks found!");
-        }
+    private boolean isValidIndex(int index) { return index >= 0 && index < tasks.size(); }
+    private void checkIndex(int index) {
+        if (!isValidIndex(index)) throw new IndexOutOfBoundsException("Invalid task index: " + index);
     }
 }
