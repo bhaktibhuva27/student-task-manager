@@ -1,130 +1,76 @@
-# Student Task & Deadline Manager
+# Student Task Manager
 
-A console-based Java application that helps students manage their academic tasks, deadlines, and completion status.
+A simple Java console app for tracking assignments and exams. Add tasks with a deadline and subject, mark them as done, search and sort your list, and keep everything saved in a text file between runs.
 
 ## Features
 
-- Add new Assignment and Exam tasks with titles and deadlines.
-- View all saved tasks with task-specific details.
-- Mark tasks as completed or incomplete.
-- Edit task titles and deadlines.
-- Delete tasks.
-- Search tasks by title or deadline.
-- Sort tasks by deadline.
-- Filter tasks by completion status.
-- Validate user input.
-- Prevent duplicate tasks.
-- Reject empty titles and invalid or past deadlines.
-- Automatically save tasks to a file.
-- Load previously saved tasks when the application starts.
-- Validate task data when loading from a file.
-- Display task completion summary with completion percentage.
-- Show task details before confirming deletion.
+* Add assignments (with a submission type) and exams (with an exam type)
+* View all tasks, sort them by deadline, or filter them by pending or completed
+* Search by title or subject keyword, or find the tasks due on a specific date
+* Change completion status, edit details, or delete a task
+* Status markers on each task:
+   * OVERDUE: still pending and past its deadline
+   * DUE SOON: still pending and due within the next 3 days
+* Summary showing total, completed, and pending tasks, plus the completion percentage
+* Automatic saving to `tasks.txt` after every change
+* Input checks: no blank fields, no `|` character, and type `cancel` to go back
+* Duplicate tasks (same title, deadline, subject and type) are rejected
+* Plain Java with no external libraries and no build tool
 
-## Technologies Used
+## Project structure
 
-- Java
-- IntelliJ IDEA
-- File Handling
-- ArrayList
-- Java Date and Time API
+```
+.
+├── Main.java             # menu and user interaction
+├── Task.java             # abstract base class: title, deadline, completion status
+├── AssignmentTask.java   # assignment with a subject and submission type
+├── ExamTask.java         # exam with a subject and exam type
+├── TaskManager.java      # stores tasks; add, edit, delete, search, sort, filter
+├── TaskFileManager.java  # saves and loads tasks.txt
+├── InputValidator.java   # reads and validates user input
+└── tasks.txt             # created automatically on first run
+```
 
-## Project Structure
+## Getting started
 
-- `Main.java` – Main menu and application control.
-- `Task.java` – Abstract parent class containing common task properties and methods.
-- `AssignmentTask.java` – Assignment-specific task implementation.
-- `ExamTask.java` – Exam-specific task implementation.
-- `TaskManager.java` – Task management operations.
-- `InputValidator.java` – Input validation.
-- `TaskFileManager.java` – Saving and loading tasks.
+1. Install Java 16 or newer. Check your version with `java -version`.
+2. Keep all the `.java` files in the same folder.
+3. Open a terminal in that folder and compile the project:
 
-## Data Storage
+```
+javac *.java
+```
 
-The application uses a text file (`tasks.txt`) to store task information.
+4. Start the app:
 
-Tasks are automatically loaded when the application starts and saved when changes are made.
+```
+java Main
+```
 
-The application supports both legacy task records and the updated format for Assignment and Exam tasks.
+The app creates `tasks.txt` in the folder you run it from on the first launch. No database or installation is needed.
 
-## Concepts Practiced
+## How it works
 
-- Object-Oriented Programming
-- Classes and Objects
-- Encapsulation
-- Abstraction
-- Inheritance
-- Runtime Polymorphism
-- Method Overriding
-- ArrayList
-- Exception Handling
-- Input Validation
-- File Handling
-- Java Date and Time API
-- Helper Methods
-- Method Overloading
-- Git and GitHub
+* `Main` runs the menu loop and calls `TaskManager` for every change. The menu has ten options, and option 10 exits.
+* `Task` is an abstract base class with the title, deadline, and completion status. Its `displayTask` method adds the OVERDUE and DUE SOON markers.
+* `AssignmentTask` and `ExamTask` extend `Task` and add a subject plus a submission type or exam type.
+* `TaskManager` holds the list. A new task is a duplicate when its title, deadline, subject, and kind match an existing task. Title and subject comparisons ignore case.
+* `InputValidator` reads every answer and repeats the prompt until the input is valid. Typing `cancel` backs out of a text prompt, and typing `0` cancels a task-number prompt.
+* `TaskFileManager` writes each task as one line in `tasks.txt`, with fields separated by `|`. It writes to `tasks.tmp` first and then replaces `tasks.txt`, so a failed save does not damage the existing file.
 
-## Version History
+Saved lines look like this:
 
-### Version 1.0
+```
+ASSIGNMENT|Math lab report|2026-12-20|false|Mathematics|Upload PDF
+EXAM|Physics midterm|2026-12-22|false|Physics|Written
+```
 
-- Basic task creation and viewing.
+* On startup, invalid or duplicate lines are skipped and a message is printed. Older three-field lines (`title|deadline|completed`) are still loaded as assignments with the subject "General".
 
-### Version 1.1
+## Customizing
 
-- Added task editing and deletion.
-- Added completion status management.
-
-### Version 1.2
-
-- Improved input validation.
-- Added deadline validation.
-
-### Version 1.3
-
-- Added file-based storage.
-- Added automatic task loading and saving.
-- Added duplicate task prevention.
-- Improved file handling and validation.
-- Improved menu navigation.
-
-### Version 1.3.1
-
-- Refactored code using reusable helper methods.
-- Improved code organization.
-- Reduced repeated code.
-- Improved task selection and menu handling.
-- Added task completion summary with percentage.
-- Improved deletion confirmation by displaying task details before deletion.
-
-### Version 1.4
-
-- Added task searching by title and deadline.
-- Added task sorting by deadline.
-- Added task filtering by completion status.
-- Improved input handling and menu navigation.
-- Improved task management consistency.
-
-### Version 2.0
-
-- Introduced an abstract Task parent class.
-- Added AssignmentTask and ExamTask subclasses.
-- Implemented inheritance to reuse common task properties and methods.
-- Implemented runtime polymorphism using method overriding.
-- Added task-specific details for assignments and exams.
-- Updated task creation, display, and file storage to support different task types.
-- Maintained backward compatibility with previously saved task records.
-
-## Future Improvements
-
-- Add task priorities and categories.
-- Introduce database storage.
-- Improve application structure using advanced OOP concepts.
-- Develop a graphical user interface.
-- Expand application testing and error handling.
-
----
-
-**Current Version:** 2.0  
-**Project Status:** Ongoing
+* Due-soon window: change `plusDays(3)` in `displayTask` in `Task.java`.
+* Data file name: change `TASK_FILE` in `TaskFileManager.java`.
+* Menu text and options: edit `displayMainMenu` and the `switch` in `Main.java`.
+* Input rules and messages: edit `InputValidator.java`.
+* New task type: create a class that extends `Task` and implements `displayDetails`, `toFileRecord`, and `matchesSubject`. Then add it to `parseRecord` in `TaskFileManager.java` and to `addTask` in `Main.java`.
